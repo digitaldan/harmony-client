@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.ByteBuffer;
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -57,6 +58,8 @@ import com.google.gson.GsonBuilder;
 
 public class HarmonyClient {
     private static final int ONE_MB = 1024 * 1024;
+    // Jetty 9's default. Jetty 12's default of 30 s closes the hub connection between pings.
+    private static final Duration IDLE_TIMEOUT = Duration.ofMinutes(5);
     private final Logger logger = LoggerFactory.getLogger(HarmonyClient.class);
     private final Gson gson = new GsonBuilder().registerTypeAdapter(Message.class, new MessageDeserializer()).create();
     private final Map<String, CompletableFuture<ResponseMessage>> responseFutures = new HashMap<>();
@@ -449,6 +452,7 @@ public class HarmonyClient {
 
         client = new WebSocketClient(httpClient);
         client.setMaxTextMessageSize(ONE_MB);
+        client.setIdleTimeout(IDLE_TIMEOUT);
 
         try {
             client.start();
